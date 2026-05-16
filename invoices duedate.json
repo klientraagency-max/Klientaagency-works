@@ -1,0 +1,287 @@
+{
+  "name": "invoices duedate",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -320
+      ],
+      "id": "00b10f90-852f-4450-8a21-bcb8f66e4ee9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Z2EpRiXSIppyBTp7UrPppLTaU3Ff-Q1tmCjHfo4PjoM",
+          "mode": "list",
+          "cachedResultName": "n8n customer due date payments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z2EpRiXSIppyBTp7UrPppLTaU3Ff-Q1tmCjHfo4PjoM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z2EpRiXSIppyBTp7UrPppLTaU3Ff-Q1tmCjHfo4PjoM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -640,
+        -336
+      ],
+      "id": "d2131d5c-5396-47b3-9147-997b81b4f934",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PDxPVkSpVAV0Ogh9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d9f8545d-13a2-4916-b1c3-f388cda42407",
+              "leftValue": "={{ $json['Payment Status'] }}",
+              "rightValue": "Paid",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -432,
+        -352
+      ],
+      "id": "91995da7-3f8f-4170-977f-09d4a15d9d04",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Customer Email'] }}",
+        "subject": "Your invoice is due",
+        "message": "={{ $json['Customer Name'] }} \nYour invoive is due on{{ $json['Due Date'] }}\nPlease maje sure you pay your invoice before{{ $json['Due Date'] }} .",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        -480
+      ],
+      "id": "c727159e-d92f-4856-aa46-f9b631dad572",
+      "name": "Send a message",
+      "webhookId": "b118a59b-0dae-4720-b16d-00aea3556d78",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P64K76JZnWHmVqXZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Customer Email'] }}",
+        "subject": "important",
+        "message": "=Hi {{ $json['Customer Name'] }},this is to inform you thaty your invoice is paste due",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -224
+      ],
+      "id": "c7636eec-7e8c-4d9c-835c-3ea7129a6941",
+      "name": "Send a message1",
+      "webhookId": "68c55fc8-7af9-4f60-8c05-046b274ef3af",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P64K76JZnWHmVqXZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Payment Status'] }}",
+                    "rightValue": "Unpaid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ef56d108-5ee1-4738-80c6-592aff8651da"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5a4d5722-d05a-4712-8363-bfc71d7c849f",
+                    "leftValue": "={{ $json['Payment Status'] }}",
+                    "rightValue": "Overdue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        -352
+      ],
+      "id": "e885ed5f-22be-4130-b822-f5b9825f9293",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "klientraagency@gmail.com",
+        "subject": "Invoices",
+        "message": "=He klientra please look into the invoices. {{ $json['Invoice Due'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "e7c9f8fa-ca3b-452b-b51e-911a47e269cc",
+      "name": "Send a message2",
+      "webhookId": "cd816fb6-199d-4f1a-be58-afa3f331dac0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P64K76JZnWHmVqXZ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a50aa49-476b-4b2a-928e-b5f8b48dd4b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e53b2e23d007af0d4ff0f41d07096f5459267cc598217f996a26e019d5a5e569"
+  },
+  "id": "mFGSshZEGmVlUBbI",
+  "tags": []
+}
